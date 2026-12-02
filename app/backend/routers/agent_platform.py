@@ -113,6 +113,13 @@ async def external_begin(data: ExternalBeginRequest, db: AsyncSession = Depends(
             await db.commit()
         await db.refresh(session)
         await db.refresh(ctx["user_message"])
+    elif ctx.get("guide_prompt"):
+        # Regular chat gets the same catalog, rules and ```products``` card format as the guide
+        # sandbox; knowledge entries are appended only when something matched, so the model is
+        # never told "nothing retrieved" for product questions.
+        ctx["retrieve_title"] = "商品参数库检索"
+        kb_hits = [hit for hit in ctx["hits"] if hit.get("source") != "商品参数库"]
+        system_prompt = ctx["guide_prompt"] + (f"\n\n{platform._knowledge_block(kb_hits)}" if kb_hits else "")
     response = {
         "session": platform._session_row(ctx["session"]),
         "user_message": platform._message_row(ctx["user_message"]),
@@ -146,12 +153,11 @@ async def external_complete(data: ExternalCompleteRequest, db: AsyncSession = De
     ctx["model_label"] = data.model
     reply = data.reply
     extra_steps = data.steps[:20]
-    if data.guide:
-        ctx["hits"] = await guide_service.product_hits(db, ctx["message"], data.guide.scene_sku, data.guide.sku_refs)
+    if data.guide or "```products" in reply:
+        # Compliance (banned words + unknown SKUs) runs once inside finalize_turn.
+        await guide_service.ensure_seed(db)
+        ctx["hits"] = await guide_service.product_hits(db, ctx["message"], data.guide.scene_sku if data.guide else None, data.guide.sku_refs if data.guide else [])
         ctx["retrieve_title"] = "商品参数库检索"
-        check = await guide_service.check_text(db, reply)
-        reply = check["text"]
-        extra_steps = [check["step"], *extra_steps]
     payload = {
         "intent": ctx["routing"]["intent"],
         "reply": reply,
@@ -288,7 +294,11 @@ async def hermes_chat(data: HermesChatRequest):
 @router.get("/health")
 async def health():
     """Lightweight probe used by the frontend endpoint settings connectivity test."""
-    return {"ok": True, "service": "zhipin-agent", "model": platform.MODEL_NAME}
+    try:
+        _, _, model = platform._resolve_env_agent()
+    except platform.HermesConfigError as exc:
+        return {"ok": False, "service": "zhipin-agent", "message": str(exc)}
+    return {"ok": True, "service": "zhipin-agent", "model": model}
 
 
 @router.get("/sessions")
@@ -380,11 +390,11 @@ async def stream_message(
                 yield event("step", step)
             yield event(
                 "step",
-                {"id": "generate", "title": "模型生成答复", "detail": f"{platform.MODEL_NAME} · 生成中", "status": "running"},
+                {"id": "generate", "title": "模型生成答复", "detail": f"{platform.active_model_name()} · 生成中", "status": "running"},
             )
             payload: dict | None = None
             async for kind, value in platform.stream_generate_turn(
-                ctx["expert"], text, ctx["hits"], ctx["history"]
+                ctx["expert"], text, ctx["hits"], ctx["history"], ctx.get("guide_prompt")
             ):
                 if kind == "delta":
                     yield event("delta", {"content": value})

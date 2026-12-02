@@ -6,6 +6,10 @@ import traceback
 from contextlib import asynccontextmanager
 from datetime import datetime
 
+from dotenv import load_dotenv
+
+load_dotenv()
+
 from core.config import settings
 from core.environment import get_env_bool
 from fastapi import FastAPI, HTTPException, Request, status

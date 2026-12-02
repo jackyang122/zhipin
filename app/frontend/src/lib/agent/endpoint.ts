@@ -166,8 +166,8 @@ export async function testConnection(config: AgentConfig, timeoutMs = 8000): Pro
   try {
     const response = await timedFetch(`${config.baseUrl}${HEALTH_PATH}`, {}, timeoutMs);
     if (!response.ok) return { ok: false, latencyMs: elapsed(), message: `服务返回 ${response.status}` };
-    const body = (await response.json().catch(() => null)) as { ok?: boolean } | null;
-    if (!body?.ok) return { ok: false, latencyMs: elapsed(), message: '返回内容不是智能体健康检查格式' };
+    const body = (await response.json().catch(() => null)) as { ok?: boolean; message?: string } | null;
+    if (!body?.ok) return { ok: false, latencyMs: elapsed(), message: body?.message || '返回内容不是智能体健康检查格式' };
     return { ok: true, latencyMs: elapsed(), message: `连接成功 · ${elapsed()} ms` };
   } catch (error) {
     return failure(error, elapsed());

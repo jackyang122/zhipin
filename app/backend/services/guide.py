@@ -332,7 +332,19 @@ def _score(item: SkincareProducts, text: str) -> int:
     for token in re.findall(r"[A-Za-z0-9]+|[\u4e00-\u9fff]{2}", text):
         if token and token in corpus:
             score += 1
-    aliases = {"B5": "泛醇", "玻色因": "玻色因", "烟酰胺": "烟酰胺", "防晒": "防晒", "刷酸": "刷酸", "洁面": "洁面", "面霜": "面霜"}
+    aliases = {
+        "B5": "泛醇",
+        "修复": "修护",
+        "修护": "修护",
+        "玻色因": "玻色因",
+        "烟酰胺": "烟酰胺",
+        "防晒": "防晒",
+        "刷酸": "刷酸",
+        "洁面": "洁面",
+        "面霜": "面霜",
+        "抗老": "紧致",
+        "提亮": "亮肤",
+    }
     for alias, needle in aliases.items():
         if alias.lower() in text.lower() and needle in corpus:
             score += 3

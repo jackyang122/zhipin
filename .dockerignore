@@ -1,0 +1,22 @@
+.git
+.atoms
+**/.claude
+**/.mgx
+
+# Python
+**/.venv
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+
+# Runtime state (database and logs live on the /app/data volume)
+**/*.db
+**/*.db-journal
+app/backend/logs
+
+# Frontend: only the build output and the manifest the backend reads are needed
+app/frontend/*
+!app/frontend/dist
+!app/frontend/image_manifest.json

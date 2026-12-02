@@ -1,7 +1,7 @@
 import asyncio
 import json
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -60,6 +60,7 @@ def _prepare_records(raw_data: Any, table: Table) -> list[dict[str, Any]]:
 
     column_map = {column.name: column for column in table.columns}
     prepared: list[dict[str, Any]] = []
+    now_utc = datetime.now(timezone.utc)
 
     for entry in records_iterable:
         filtered = {}
@@ -70,6 +71,13 @@ def _prepare_records(raw_data: Any, table: Table) -> list[dict[str, Any]]:
             typed_value = _coerce_temporal_value(value, column)
             filtered[key] = _coerce_value(typed_value, column)
         if filtered:
+            # SQLite does not support PostgreSQL's `now()` server_default on DateTime columns.
+            for col_name, column in column_map.items():
+                if col_name not in filtered and isinstance(column.type, DateTime):
+                    arg = getattr(column.server_default, "arg", None)
+                    default_arg = str(arg).lower() if arg is not None else ""
+                    if col_name in ("created_at", "updated_at") or "now()" in default_arg:
+                        filtered[col_name] = now_utc
             prepared.append(filtered)
 
     return prepared

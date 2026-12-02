@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import re
 import time
 from datetime import date, datetime, timedelta, timezone
@@ -25,12 +26,34 @@ from models.chat_sessions import ChatSessions
 from models.deliverables import Deliverables
 from models.experts import Experts
 from models.knowledge_items import KnowledgeItems
-from schemas.aihub import ChatMessage, GenTxtRequest
-from services.aihub import AIHubService
+from schemas.aihub import ChatMessage
+from services import guide as guide_service
 
 logger = logging.getLogger(__name__)
 
-MODEL_NAME = "claude-opus-5"
+HERMES_DEFAULT_MODEL = "hermes-agent"
+MODEL_NAME = HERMES_DEFAULT_MODEL
+HERMES_NOT_CONFIGURED_MSG = "平台未配置 Hermes 服务，请在后端 .env 中设置 HERMES_BASE_URL 和 HERMES_API_KEY"
+
+
+class HermesConfigError(ValueError):
+    """Raised when HERMES_BASE_URL or HERMES_API_KEY is missing."""
+
+
+def _resolve_env_agent() -> tuple[str, str, str]:
+    """Resolve Hermes endpoint from runtime env, or raise HermesConfigError."""
+    hermes_base = (os.environ.get("HERMES_BASE_URL") or "").strip().rstrip("/")
+    hermes_key = (os.environ.get("HERMES_API_KEY") or "").strip()
+    if not hermes_base or not hermes_key:
+        raise HermesConfigError(HERMES_NOT_CONFIGURED_MSG)
+    api_base = hermes_base if hermes_base.endswith("/v1") else f"{hermes_base}/v1"
+    model = (os.environ.get("HERMES_MODEL") or "").strip() or HERMES_DEFAULT_MODEL
+    return api_base, hermes_key, model
+
+
+def active_model_name() -> str:
+    """Return the configured Hermes model name (without raising if unconfigured)."""
+    return (os.environ.get("HERMES_MODEL") or "").strip() or HERMES_DEFAULT_MODEL
 
 # ---------------------------------------------------------------------------
 # Metric definitions (single source of truth)
@@ -210,23 +233,35 @@ def _split_categories(raw: str | None) -> list[str]:
 # ---------------------------------------------------------------------------
 
 
-def _build_system_prompt(expert: Experts) -> str:
+def _build_system_prompt(expert: Experts, guide_prompt: str | None = None) -> str:
     scope = "、".join(_split_categories(expert.knowledge_categories)) or "全部企业知识"
     tone = expert.tone_style or "专业严谨"
     escalation = expert.escalation_rule or "涉及合同、赔付与对外承诺时转人工处理。"
-    return (
+    base = (
         f"你是智品Agent平台上的企业级业务专家「{expert.name}」，定位：{expert.tagline or expert.category}。\n"
         f"话术风格：{tone}。\n"
         f"可使用的知识范围：{scope}。\n"
         f"升级规则：{escalation}\n\n"
-        "工作要求：\n"
-        "1. 只依据「知识依据」中的内容作答，不得编造型号、价格、政策或时限。\n"
-        "2. 关键结论后用 [知识:条目标题] 标注来源；知识不足时明确说明缺什么信息并追问。\n"
-        "3. 先给结论，再给要点（Markdown 列表），最后给下一步动作。\n"
-        "4. 当本轮问题需要可交付成果（报价要点、选型建议、方案摘要、售后工单、排障清单）时，"
-        "生成 deliverable；纯问答则 deliverable 为 null。\n\n"
-        "只输出严格 JSON，不要代码块围栏，结构如下：\n"
-        '{"intent": "售前咨询|售后支持|通用咨询", "reply": "Markdown 文本", '
+    )
+    if guide_prompt:
+        base += (
+            f"{guide_prompt}\n\n"
+            "注意：当客户咨询护肤品推荐、成分、价格或使用搭配时，请优先依据上方「商品参数库」作答，"
+            "并在 reply 字段的 Markdown 末尾附带 ```products ... ``` 推荐区块；"
+            "若客户咨询非商品类的企业政策/售后问题，则依据「知识依据」作答。\n\n"
+        )
+    else:
+        base += (
+            "工作要求：\n"
+            "1. 只依据「知识依据」中的内容作答，不得编造型号、价格、政策或时限。\n"
+            "2. 关键结论后用 [知识:条目标题] 标注来源；知识不足时明确说明缺什么信息并追问。\n"
+            "3. 先给结论，再给要点（Markdown 列表），最后给下一步动作。\n"
+            "4. 当本轮问题需要可交付成果（报价要点、选型建议、方案摘要、售后工单、排障清单）时，"
+            "生成 deliverable；纯问答则 deliverable 为 null。\n\n"
+        )
+    return base + (
+        "只输出严格 JSON，不要最外层代码块围栏，结构如下：\n"
+        '{"intent": "售前咨询|售后支持|通用咨询", "reply": "Markdown 文本（推荐商品时在末尾附带 ```products 区块）", '
         '"follow_up_questions": ["..."], '
         '"deliverable": null 或 {"title": "...", "kind": "售前跟进单|售后工单|选型建议|报价要点|解决方案摘要", '
         '"summary": "一句话摘要", "content": "Markdown 正文"}}'
@@ -274,10 +309,35 @@ def validate_turn_payload(raw: str) -> dict[str, Any]:
 
 
 async def _call_model(messages: list[ChatMessage], max_tokens: int = 4096) -> str:
-    service = AIHubService()
-    request = GenTxtRequest(messages=messages, model=MODEL_NAME, temperature=0.5, max_tokens=max_tokens)
-    response = await service.gentxt(request)
-    return response.content or ""
+    from openai import AsyncOpenAI
+
+    api_base, api_key, model = _resolve_env_agent()
+    client = AsyncOpenAI(api_key=api_key, base_url=api_base)
+    response = await client.chat.completions.create(
+        model=model,
+        messages=[{"role": msg.role, "content": msg.content} for msg in messages],
+        temperature=0.5,
+        max_tokens=max_tokens,
+        stream=False,
+    )
+    return response.choices[0].message.content or ""
+
+
+async def _stream_model_text(messages: list[ChatMessage], max_tokens: int = 4096) -> AsyncGenerator[str, None]:
+    from openai import AsyncOpenAI
+
+    api_base, api_key, model = _resolve_env_agent()
+    client = AsyncOpenAI(api_key=api_key, base_url=api_base)
+    stream = await client.chat.completions.create(
+        model=model,
+        messages=[{"role": msg.role, "content": msg.content} for msg in messages],
+        temperature=0.5,
+        max_tokens=max_tokens,
+        stream=True,
+    )
+    async for chunk in stream:
+        if chunk.choices and chunk.choices[0].delta and chunk.choices[0].delta.content:
+            yield chunk.choices[0].delta.content
 
 
 _JSON_ESCAPES = {'"': '"', "\\": "\\", "/": "/", "b": "\b", "f": "\f", "n": "\n", "r": "\r", "t": "\t"}
@@ -322,8 +382,9 @@ def _turn_messages(
     question: str,
     hits: list[dict[str, Any]],
     history: list[ChatMessages],
+    guide_prompt: str | None = None,
 ) -> list[ChatMessage]:
-    messages: list[ChatMessage] = [ChatMessage(role="system", content=_build_system_prompt(expert))]
+    messages: list[ChatMessage] = [ChatMessage(role="system", content=_build_system_prompt(expert, guide_prompt))]
     for item in history[-8:]:
         if item.role not in ("user", "assistant") or not item.content:
             continue
@@ -346,25 +407,42 @@ async def _repair_payload(first_error: Exception) -> dict[str, Any]:
     return validate_turn_payload(await _call_model(repair_messages))
 
 
+def _recover_from_raw(raw: str, question: str) -> dict[str, Any] | None:
+    """Recover a usable reply + optional ```products block when outer JSON is malformed."""
+    stripped = (raw or "").strip()
+    if not stripped:
+        return None
+    reply = extract_partial_reply(stripped)
+    if not reply and not stripped.startswith("{"):
+        reply = stripped
+    if not reply or len(reply.strip()) < 8:
+        return None
+    reply = reply.strip()
+    if "```products" not in reply:
+        prod_match = guide_service.PRODUCTS_BLOCK.search(stripped)
+        if prod_match:
+            reply = f"{reply}\n\n```products\n{prod_match.group(1).strip()}\n```"
+    return {
+        "intent": detect_intent(question)["intent"],
+        "reply": reply,
+        "follow_up_questions": [],
+        "deliverable": None,
+    }
+
+
 async def stream_generate_turn(
     expert: Experts,
     question: str,
     hits: list[dict[str, Any]],
     history: list[ChatMessages],
+    guide_prompt: str | None = None,
 ) -> AsyncGenerator[tuple[str, Any], None]:
     """Stream model tokens; yields ("delta", text) pieces then ("payload", dict)."""
     started = time.perf_counter()
     raw = ""
     emitted = ""
     try:
-        async for piece in AIHubService().gentxt_stream(
-            GenTxtRequest(
-                messages=_turn_messages(expert, question, hits, history),
-                model=MODEL_NAME,
-                temperature=0.5,
-                max_tokens=4096,
-            )
-        ):
+        async for piece in _stream_model_text(_turn_messages(expert, question, hits, history, guide_prompt)):
             raw += piece
             current = extract_partial_reply(raw)
             if len(current) > len(emitted) and current.startswith(emitted):
@@ -374,8 +452,14 @@ async def stream_generate_turn(
             payload = validate_turn_payload(raw)
         except (ValueError, json.JSONDecodeError) as first_error:
             logger.warning("Streamed payload invalid (%s); raw len=%s", first_error, len(raw))
-            payload = await _repair_payload(first_error)
+            recovered = _recover_from_raw(raw, question)
+            if recovered is not None:
+                payload = recovered
+            else:
+                payload = await _repair_payload(first_error)
         payload["fallback"] = False
+    except HermesConfigError:
+        raise
     except Exception as exc:  # noqa: BLE001 - model failures must degrade gracefully
         logger.warning("Streamed generation fell back to local rules: %s", type(exc).__name__)
         payload = _fallback_turn(expert, question, hits)
@@ -393,6 +477,7 @@ async def generate_turn(
     question: str,
     hits: list[dict[str, Any]],
     history: list[ChatMessages],
+    guide_prompt: str | None = None,
 ) -> dict[str, Any]:
     """Call the LLM and return a validated turn payload.
 
@@ -400,17 +485,7 @@ async def generate_turn(
     unavailable or keeps returning invalid payloads, so the demo always
     completes with a visible result instead of a silent reset.
     """
-    messages: list[ChatMessage] = [ChatMessage(role="system", content=_build_system_prompt(expert))]
-    for item in history[-8:]:
-        if item.role not in ("user", "assistant") or not item.content:
-            continue
-        messages.append(ChatMessage(role=item.role, content=item.content[:1500]))
-    messages.append(
-        ChatMessage(
-            role="user",
-            content=f"{_knowledge_block(hits)}\n\n客户问题：{question}",
-        )
-    )
+    messages = _turn_messages(expert, question, hits, history, guide_prompt)
 
     started = time.perf_counter()
     try:
@@ -425,21 +500,16 @@ async def generate_turn(
                 raw[:200],
                 raw[-200:],
             )
-            repair_messages = [
-                ChatMessage(
-                    role="system",
-                    content="修复为严格 JSON，不要代码块围栏。结构："
-                    '{"intent":string,"reply":string,"follow_up_questions":string[],'
-                    '"deliverable":null 或 {"title":string,"kind":string,"summary":string,"content":string}}。'
-                    "reply 控制在 600 字内，deliverable.content 控制在 400 字内，确保 JSON 完整闭合。",
-                ),
-                ChatMessage(role="user", content=f"校验错误：{first_error}。请重新生成完整可解析的 JSON。"),
-            ]
-            repaired = await _call_model(repair_messages)
-            payload = validate_turn_payload(repaired)
+            recovered = _recover_from_raw(raw, question)
+            if recovered is not None:
+                payload = recovered
+            else:
+                payload = await _repair_payload(first_error)
         payload["fallback"] = False
         payload["duration_ms"] = int((time.perf_counter() - started) * 1000)
         return payload
+    except HermesConfigError:
+        raise
     except Exception as exc:  # noqa: BLE001 - model failures must degrade gracefully
         logger.warning("Agent answer generation fell back to local rules: %s", type(exc).__name__)
         payload = _fallback_turn(expert, question, hits)
@@ -637,7 +707,7 @@ async def handle_turn(
     ctx = await prepare_turn(
         db, session_id=session_id, message=message, expert_id=expert_id, auto_route=auto_route
     )
-    payload = await generate_turn(ctx["expert"], message, ctx["hits"], ctx["history"])
+    payload = await generate_turn(ctx["expert"], message, ctx["hits"], ctx["history"], ctx.get("guide_prompt"))
     return await finalize_turn(db, ctx, payload)
 
 
@@ -746,7 +816,16 @@ async def prepare_turn(
     history = list(reversed(list(await db.scalars(history_stmt))))
 
     retrieve_started = time.perf_counter()
-    hits = await retrieve_knowledge(db, message, _split_categories(expert.knowledge_categories), limit=4)
+    await guide_service.ensure_seed(db)
+    prod_hits = await guide_service.product_hits(db, message, scene_sku=None, sku_refs=[])
+    kb_hits = await retrieve_knowledge(db, message, _split_categories(expert.knowledge_categories), limit=4)
+    hits = [*prod_hits, *kb_hits][:6]
+    guide_prompt = await guide_service.build_guide_prompt(
+        db,
+        strategy=guide_service.DEFAULT_STRATEGY,
+        scene_sku=None,
+        sku_refs=[],
+    )
     retrieve_ms = int((time.perf_counter() - retrieve_started) * 1000)
 
     user_message = ChatMessages(
@@ -777,6 +856,8 @@ async def prepare_turn(
         "retrieve_ms": retrieve_ms,
         "user_message": user_message,
         "message": message,
+        "model_label": active_model_name(),
+        "guide_prompt": guide_prompt,
     }
 
 
@@ -786,6 +867,8 @@ async def finalize_turn(db: AsyncSession, ctx: dict[str, Any], payload: dict[str
     expert: Experts = ctx["expert"]
     routing, hits, message = ctx["routing"], ctx["hits"], ctx["message"]
     user_message: ChatMessages = ctx["user_message"]
+    compliance = await guide_service.check_text(db, payload["reply"])
+    payload["reply"] = compliance["text"]
     deliverable = _should_create_deliverable(payload, message, hits)
 
     steps = [
@@ -801,6 +884,7 @@ async def finalize_turn(db: AsyncSession, ctx: dict[str, Any], payload: dict[str
             "status": "done",
             "duration_ms": payload["duration_ms"],
         },
+        compliance["step"],
     ]
     steps.extend(payload.get("extra_steps") or [])
 
