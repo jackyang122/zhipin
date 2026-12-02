@@ -1,0 +1,48 @@
+{
+  "title": "guide_attributions",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "integer",
+      "primary_key": true
+    },
+    "day": {
+      "type": "string"
+    },
+    "guided_sessions": {
+      "type": "integer"
+    },
+    "conversions": {
+      "type": "integer"
+    },
+    "gmv": {
+      "type": "number"
+    },
+    "orb_clicks": {
+      "type": "integer"
+    },
+    "top_sku": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "read_only": true
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "read_only": true
+    }
+  },
+  "required": [
+    "day",
+    "guided_sessions",
+    "conversions",
+    "gmv"
+  ],
+  "create_only": false
+}

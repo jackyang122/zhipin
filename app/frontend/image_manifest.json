@@ -1,0 +1,89 @@
+{
+  "status": "success",
+  "results": [
+    {
+      "status": "success",
+      "filename": "homepage-reference.png",
+      "url": "https://mgx-backend-cdn.metadl.com/generate/images/1681725/2026-12-01/3okve5ycamra/homepage-reference.png",
+      "path": "https://mgx-backend-cdn.metadl.com/generate/images/1681725/2026-12-01/3okve5ycamra/homepage-reference.png",
+      "absolute_path": "https://mgx-backend-cdn.metadl.com/generate/images/1681725/2026-12-01/3okve5ycamra/homepage-reference.png",
+      "requested_size": "1536x1024",
+      "size": "1536x1024",
+      "size_adjustments": []
+    },
+    {
+      "status": "success",
+      "filename": "homepage-reference_2.png",
+      "url": "https://mgx-backend-cdn.metadl.com/generate/images/1681725/2026-12-01/3qglfnqcamrq/homepage-reference_2.png",
+      "path": "https://mgx-backend-cdn.metadl.com/generate/images/1681725/2026-12-01/3qglfnqcamrq/homepage-reference_2.png",
+      "absolute_path": "https://mgx-backend-cdn.metadl.com/generate/images/1681725/2026-12-01/3qglfnqcamrq/homepage-reference_2.png",
+      "requested_size": "1536x1024",
+      "size": "1536x1024",
+      "size_adjustments": []
+    },
+    {
+      "status": "success",
+      "filename": "product-repair-serum-b5.jpg",
+      "url": "https://mgx-backend-cdn.metadl.com/generate/images/1681725/2026-12-01/3qglf2icamra/product-repair-serum-b5.png",
+      "path": "https://mgx-backend-cdn.metadl.com/generate/images/1681725/2026-12-01/3qglf2icamra/product-repair-serum-b5.png",
+      "absolute_path": "https://mgx-backend-cdn.metadl.com/generate/images/1681725/2026-12-01/3qglf2icamra/product-repair-serum-b5.png",
+      "requested_size": "1024x1024",
+      "size": "1024x1024",
+      "size_adjustments": []
+    },
+    {
+      "status": "success",
+      "filename": "product-proxylane-serum.jpg",
+      "url": "https://mgx-backend-cdn.metadl.com/generate/images/1681725/2026-12-01/3qglghicamqq/product-proxylane-serum.png",
+      "path": "https://mgx-backend-cdn.metadl.com/generate/images/1681725/2026-12-01/3qglghicamqq/product-proxylane-serum.png",
+      "absolute_path": "https://mgx-backend-cdn.metadl.com/generate/images/1681725/2026-12-01/3qglghicamqq/product-proxylane-serum.png",
+      "requested_size": "1024x1024",
+      "size": "1024x1024",
+      "size_adjustments": []
+    },
+    {
+      "status": "success",
+      "filename": "product-niacinamide-serum.jpg",
+      "url": "https://mgx-backend-cdn.metadl.com/generate/images/1681725/2026-12-01/3qglguicamqa/product-niacinamide-serum.png",
+      "path": "https://mgx-backend-cdn.metadl.com/generate/images/1681725/2026-12-01/3qglguicamqa/product-niacinamide-serum.png",
+      "absolute_path": "https://mgx-backend-cdn.metadl.com/generate/images/1681725/2026-12-01/3qglguicamqa/product-niacinamide-serum.png",
+      "requested_size": "1024x1024",
+      "size": "1024x1024",
+      "size_adjustments": []
+    },
+    {
+      "status": "success",
+      "filename": "product-ceramide-cream.jpg",
+      "url": "https://mgx-backend-cdn.metadl.com/generate/images/1681725/2026-12-01/3qglhbacamta/product-ceramide-cream.png",
+      "path": "https://mgx-backend-cdn.metadl.com/generate/images/1681725/2026-12-01/3qglhbacamta/product-ceramide-cream.png",
+      "absolute_path": "https://mgx-backend-cdn.metadl.com/generate/images/1681725/2026-12-01/3qglhbacamta/product-ceramide-cream.png",
+      "requested_size": "1024x1024",
+      "size": "1024x1024",
+      "size_adjustments": []
+    },
+    {
+      "status": "success",
+      "filename": "product-amino-cleanser.jpg",
+      "url": "https://mgx-backend-cdn.metadl.com/generate/images/1681725/2026-12-01/3qglhoacamsq/product-amino-cleanser.png",
+      "path": "https://mgx-backend-cdn.metadl.com/generate/images/1681725/2026-12-01/3qglhoacamsq/product-amino-cleanser.png",
+      "absolute_path": "https://mgx-backend-cdn.metadl.com/generate/images/1681725/2026-12-01/3qglhoacamsq/product-amino-cleanser.png",
+      "requested_size": "1024x1024",
+      "size": "1024x1024",
+      "size_adjustments": []
+    },
+    {
+      "status": "success",
+      "filename": "product-sunscreen-spf50.jpg",
+      "url": "https://mgx-backend-cdn.metadl.com/generate/images/1681725/2026-12-01/3qglh2ycamrq/product-sunscreen-spf50.png",
+      "path": "https://mgx-backend-cdn.metadl.com/generate/images/1681725/2026-12-01/3qglh2ycamrq/product-sunscreen-spf50.png",
+      "absolute_path": "https://mgx-backend-cdn.metadl.com/generate/images/1681725/2026-12-01/3qglh2ycamrq/product-sunscreen-spf50.png",
+      "requested_size": "1024x1024",
+      "size": "1024x1024",
+      "size_adjustments": []
+    }
+  ],
+  "success_count": 8,
+  "failed_count": 0,
+  "running_count": 0,
+  "message": "Generated 8/8 images total"
+}

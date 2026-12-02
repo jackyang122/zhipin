@@ -1,0 +1,32 @@
+{
+  "title": "merchant_configs",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "integer",
+      "primary_key": true
+    },
+    "config_key": {
+      "type": "string"
+    },
+    "value_json": {
+      "type": "string",
+      "format": "text"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "read_only": true
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "read_only": true
+    }
+  },
+  "required": [
+    "config_key",
+    "value_json"
+  ],
+  "create_only": false
+}

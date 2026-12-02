@@ -1,0 +1,68 @@
+{
+  "title": "task_runs",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "integer",
+      "primary_key": true
+    },
+    "task_id": {
+      "type": "integer"
+    },
+    "task_name": {
+      "type": "string"
+    },
+    "trigger": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "run_key": {
+      "type": "string"
+    },
+    "session_id": {
+      "type": "integer"
+    },
+    "deliverable_id": {
+      "type": "integer"
+    },
+    "expert_name": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string",
+      "format": "text"
+    },
+    "error": {
+      "type": "string",
+      "format": "text"
+    },
+    "started_at": {
+      "type": "string"
+    },
+    "finished_at": {
+      "type": "string"
+    },
+    "duration_ms": {
+      "type": "integer"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "read_only": true
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "read_only": true
+    }
+  },
+  "required": [
+    "id",
+    "task_id",
+    "trigger",
+    "status"
+  ],
+  "create_only": false
+}

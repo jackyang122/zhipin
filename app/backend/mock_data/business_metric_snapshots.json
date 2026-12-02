@@ -1,0 +1,145 @@
+[
+    {
+        "stat_date": "2026-11-18",
+        "conversations": 118,
+        "converted": 34,
+        "answers": 226,
+        "knowledge_hits": 196,
+        "deliverables": 31,
+        "resolved": 96,
+        "presale_usage": 71,
+        "aftersale_usage": 47
+    },
+    {
+        "stat_date": "2026-11-19",
+        "conversations": 126,
+        "converted": 38,
+        "answers": 243,
+        "knowledge_hits": 210,
+        "deliverables": 36,
+        "resolved": 104,
+        "presale_usage": 74,
+        "aftersale_usage": 52
+    },
+    {
+        "stat_date": "2026-11-20",
+        "conversations": 134,
+        "converted": 41,
+        "answers": 258,
+        "knowledge_hits": 226,
+        "deliverables": 38,
+        "resolved": 112,
+        "presale_usage": 79,
+        "aftersale_usage": 55
+    },
+    {
+        "stat_date": "2026-11-21",
+        "conversations": 97,
+        "converted": 27,
+        "answers": 186,
+        "knowledge_hits": 158,
+        "deliverables": 25,
+        "resolved": 78,
+        "presale_usage": 56,
+        "aftersale_usage": 41
+    },
+    {
+        "stat_date": "2026-11-22",
+        "conversations": 82,
+        "converted": 22,
+        "answers": 157,
+        "knowledge_hits": 132,
+        "deliverables": 20,
+        "resolved": 66,
+        "presale_usage": 47,
+        "aftersale_usage": 35
+    },
+    {
+        "stat_date": "2026-11-23",
+        "conversations": 141,
+        "converted": 45,
+        "answers": 272,
+        "knowledge_hits": 239,
+        "deliverables": 41,
+        "resolved": 119,
+        "presale_usage": 82,
+        "aftersale_usage": 59
+    },
+    {
+        "stat_date": "2026-11-24",
+        "conversations": 149,
+        "converted": 47,
+        "answers": 288,
+        "knowledge_hits": 252,
+        "deliverables": 44,
+        "resolved": 126,
+        "presale_usage": 87,
+        "aftersale_usage": 62
+    },
+    {
+        "stat_date": "2026-11-25",
+        "conversations": 156,
+        "converted": 51,
+        "answers": 301,
+        "knowledge_hits": 267,
+        "deliverables": 47,
+        "resolved": 133,
+        "presale_usage": 91,
+        "aftersale_usage": 65
+    },
+    {
+        "stat_date": "2026-11-26",
+        "conversations": 163,
+        "converted": 55,
+        "answers": 314,
+        "knowledge_hits": 281,
+        "deliverables": 50,
+        "resolved": 141,
+        "presale_usage": 95,
+        "aftersale_usage": 68
+    },
+    {
+        "stat_date": "2026-11-27",
+        "conversations": 171,
+        "converted": 58,
+        "answers": 330,
+        "knowledge_hits": 298,
+        "deliverables": 53,
+        "resolved": 148,
+        "presale_usage": 100,
+        "aftersale_usage": 71
+    },
+    {
+        "stat_date": "2026-11-28",
+        "conversations": 112,
+        "converted": 33,
+        "answers": 215,
+        "knowledge_hits": 186,
+        "deliverables": 29,
+        "resolved": 92,
+        "presale_usage": 65,
+        "aftersale_usage": 47
+    },
+    {
+        "stat_date": "2026-11-29",
+        "conversations": 94,
+        "converted": 26,
+        "answers": 179,
+        "knowledge_hits": 152,
+        "deliverables": 23,
+        "resolved": 74,
+        "presale_usage": 54,
+        "aftersale_usage": 40
+    },
+    {
+        "stat_date": "2026-11-30",
+        "conversations": 178,
+        "converted": 62,
+        "answers": 342,
+        "knowledge_hits": 311,
+        "deliverables": 57,
+        "resolved": 155,
+        "presale_usage": 104,
+        "aftersale_usage": 74
+    }
+]

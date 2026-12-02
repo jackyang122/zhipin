@@ -1,0 +1,80 @@
+{
+  "title": "scheduled_tasks",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "integer",
+      "primary_key": true
+    },
+    "uid": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "instruction": {
+      "type": "string",
+      "format": "text"
+    },
+    "expert_id": {
+      "type": "integer"
+    },
+    "auto_route": {
+      "type": "boolean"
+    },
+    "schedule_type": {
+      "type": "string"
+    },
+    "schedule_time": {
+      "type": "string"
+    },
+    "weekdays": {
+      "type": "string"
+    },
+    "interval_hours": {
+      "type": "integer"
+    },
+    "cron": {
+      "type": "string"
+    },
+    "timezone": {
+      "type": "string"
+    },
+    "enabled": {
+      "type": "boolean"
+    },
+    "job_id": {
+      "type": "string"
+    },
+    "callback_token": {
+      "type": "string"
+    },
+    "schedule_error": {
+      "type": "string"
+    },
+    "last_run_at": {
+      "type": "string"
+    },
+    "last_run_status": {
+      "type": "string"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "read_only": true
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "read_only": true
+    }
+  },
+  "required": [
+    "id",
+    "uid",
+    "name",
+    "instruction",
+    "schedule_type"
+  ],
+  "create_only": false
+}

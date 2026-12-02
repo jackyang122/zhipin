@@ -1,0 +1,51 @@
+{
+  "title": "business_metric_snapshots",
+  "type": "object",
+  "create_only": false,
+  "properties": {
+    "id": {
+      "type": "integer"
+    },
+    "stat_date": {
+      "type": "string"
+    },
+    "conversations": {
+      "type": "integer"
+    },
+    "converted": {
+      "type": "integer"
+    },
+    "answers": {
+      "type": "integer"
+    },
+    "knowledge_hits": {
+      "type": "integer"
+    },
+    "deliverables": {
+      "type": "integer"
+    },
+    "resolved": {
+      "type": "integer"
+    },
+    "presale_usage": {
+      "type": "integer"
+    },
+    "aftersale_usage": {
+      "type": "integer"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "read_only": true
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "read_only": true
+    }
+  },
+  "required": [
+    "id",
+    "stat_date"
+  ]
+}

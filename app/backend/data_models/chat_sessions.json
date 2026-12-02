@@ -1,0 +1,54 @@
+{
+  "title": "chat_sessions",
+  "type": "object",
+  "create_only": false,
+  "properties": {
+    "id": {
+      "type": "integer"
+    },
+    "title": {
+      "type": "string"
+    },
+    "expert_id": {
+      "type": "integer"
+    },
+    "expert_name": {
+      "type": "string"
+    },
+    "expert_category": {
+      "type": "string"
+    },
+    "intent": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "converted": {
+      "type": "boolean"
+    },
+    "message_count": {
+      "type": "integer"
+    },
+    "last_message_at": {
+      "type": "string"
+    },
+    "preview": {
+      "type": "string"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "read_only": true
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "read_only": true
+    }
+  },
+  "required": [
+    "id",
+    "title"
+  ]
+}

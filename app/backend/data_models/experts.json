@@ -1,0 +1,61 @@
+{
+  "title": "experts",
+  "type": "object",
+  "create_only": false,
+  "properties": {
+    "id": {
+      "type": "integer"
+    },
+    "name": {
+      "type": "string"
+    },
+    "code": {
+      "type": "string",
+      "unique": true
+    },
+    "category": {
+      "type": "string"
+    },
+    "tagline": {
+      "type": "string"
+    },
+    "role_prompt": {
+      "type": "string",
+      "format": "text"
+    },
+    "welcome_message": {
+      "type": "string",
+      "format": "text"
+    },
+    "tone_style": {
+      "type": "string"
+    },
+    "knowledge_categories": {
+      "type": "string",
+      "format": "text"
+    },
+    "status": {
+      "type": "string"
+    },
+    "escalation_rule": {
+      "type": "string",
+      "format": "text"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "read_only": true
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "read_only": true
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "code",
+    "category"
+  ]
+}

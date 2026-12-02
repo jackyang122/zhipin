@@ -1,0 +1,70 @@
+{
+  "title": "skincare_products",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "integer",
+      "primary_key": true
+    },
+    "sku": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string"
+    },
+    "spec": {
+      "type": "string"
+    },
+    "price": {
+      "type": "number"
+    },
+    "ingredients": {
+      "type": "string"
+    },
+    "efficacy": {
+      "type": "string"
+    },
+    "skin_types": {
+      "type": "string"
+    },
+    "selling_points": {
+      "type": "string",
+      "format": "text"
+    },
+    "image_url": {
+      "type": "string"
+    },
+    "margin_rate": {
+      "type": "number"
+    },
+    "stock": {
+      "type": "integer"
+    },
+    "is_featured": {
+      "type": "boolean"
+    },
+    "status": {
+      "type": "string"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "read_only": true
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "read_only": true
+    }
+  },
+  "required": [
+    "sku",
+    "name",
+    "category",
+    "price"
+  ],
+  "create_only": false
+}
